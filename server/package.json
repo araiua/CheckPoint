@@ -1,0 +1,13 @@
+{
+  "name": "checkpoint-server",
+  "version": "1.0.0",
+  "description": "Video game logging and tracking API",
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch src/server.js",
+    "start": "node src/server.js"
+  },
+  "dependencies": {
+    "express": "^5.1.0"
+  }
+}
