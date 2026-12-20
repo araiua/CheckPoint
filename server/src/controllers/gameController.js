@@ -1,4 +1,9 @@
-import { getAllGames, getGameById, createGame } from "../models/gameModel.js";
+import {
+  getAllGames,
+  getGameById,
+  createGame,
+  updateGame,
+} from "../models/gameModel.js";
 
 export function listGames(req, res) {
   const results = getAllGames();
@@ -32,4 +37,18 @@ export function addGame(req, res) {
 
   const created = createGame(req.body);
   return res.status(201).json(created);
+}
+
+export function editGame(req, res) {
+  if (!req.body || typeof req.body !== "object" || Array.isArray(req.body)) {
+    return res.status(400).json({ error: "Request body must be a JSON object" });
+  }
+
+  const updated = updateGame(req.gameId, req.body);
+
+  if (!updated) {
+    return res.status(404).json({ error: "Game not found" });
+  }
+
+  return res.status(200).json(updated);
 }

@@ -118,3 +118,25 @@ export function createGame(data) {
   games.unshift(newGame);
   return { ...newGame };
 }
+
+export function updateGame(id, data) {
+  const index = games.findIndex((game) => game.id === id);
+  if (index === -1) {
+    return null;
+  }
+
+  const existing = games[index];
+  const updated = {
+    ...existing,
+    ...(data.title !== undefined && { title: data.title }),
+    ...(data.platform !== undefined && { platform: data.platform }),
+    ...(data.year !== undefined && { year: data.year }),
+    ...(data.status !== undefined && { status: data.status }),
+    ...(data.rating !== undefined && { rating: data.rating }),
+    ...(data.coverUrl !== undefined && { coverUrl: data.coverUrl }),
+    ...(data.review !== undefined && { review: data.review }),
+  };
+
+  games[index] = updated;
+  return { ...updated };
+}
