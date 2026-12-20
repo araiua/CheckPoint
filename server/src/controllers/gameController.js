@@ -6,8 +6,7 @@ export function listGames(req, res) {
 }
 
 export function getGame(req, res) {
-  const id = Number(req.params.id);
-  const game = getGameById(id);
+  const game = getGameById(req.gameId);
 
   if (!game) {
     return res.status(404).json({ error: "Game not found" });
