@@ -1,177 +1,245 @@
+
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CheckPoint — Video Game Tracker &amp; Diary</title>
-  <link rel="stylesheet" href="styles.css" />
+  <title>CheckPoint — Video Game Diary &amp; Catalog</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
-  <header class="topbar">
-    <div class="container topbar-inner">
-      <div class="brand">
-        <span class="brand-mark">CP</span>
-        <div>
-          <h1 class="brand-title">CheckPoint</h1>
-          <p class="brand-sub">Minimalist game diary &amp; backlog log</p>
-        </div>
-      </div>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/" class="brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 3v18" />
+            <path d="M5 4h12l-2.5 4.5L17 13H5" />
+          </svg>
+        </span>
+        <span class="brand-title">CheckPoint</span>
+      </a>
 
-      <div class="topbar-actions">
-        <button id="themeToggleBtn" class="btn btn-ghost" type="button" aria-label="Toggle theme">
-          Light Mode
-        </button>
-        <button id="openAddModalBtn" class="btn btn-primary" type="button">
+      <div class="header-actions">
+        <input
+          type="search"
+          id="searchInput"
+          class="search-input"
+          placeholder="Search games, platforms, notes..."
+          aria-label="Search games"
+        />
+        <button type="button" class="btn btn-primary" id="openCreateBtn">
           + Log Game
         </button>
+        <button
+          type="button"
+          class="btn btn-icon mono"
+          id="devToggleBtn"
+          title="API Console (~)"
+          aria-label="Toggle API console"
+        >
+          &gt;_
+        </button>
+        <button
+          type="button"
+          class="btn btn-icon"
+          id="themeToggleBtn"
+          title="Switch theme"
+          aria-label="Switch theme"
+        >
+          <span id="themeIcon"></span>
+        </button>
+      </div>
+    </div>
+
+    <div class="dev-drawer" id="devDrawer">
+      <div class="container dev-drawer-inner">
+        <span class="dev-label mono">API Inspector</span>
+        <div class="dev-controls">
+          <div class="api-bar">
+            <span id="liveRequestPath">GET /api/games</span>
+            <span class="api-status-code" id="liveRequestStatus">200</span>
+          </div>
+          <button type="button" class="btn btn-sm mono" id="test400Btn">Simulate 400</button>
+          <button type="button" class="btn btn-sm mono" id="test404Btn">Simulate 404</button>
+        </div>
       </div>
     </div>
   </header>
 
-  <main class="container main-content">
-    <div id="errorBanner" class="error-banner hidden" role="alert">
-      <span id="errorBannerText"></span>
-      <button id="closeErrorBtn" class="btn-icon" type="button" aria-label="Dismiss error">&times;</button>
+  <main class="container">
+    <div class="global-alert" id="globalAlert" role="alert">
+      <span class="mono" id="globalAlertText"></span>
+      <button type="button" class="alert-close" id="dismissGlobalAlert">Dismiss</button>
     </div>
 
-    <section class="toolbar" aria-label="Filter and sort games">
-      <div class="filter-tabs" id="statusTabs">
-        <button class="tab active" data-status="all" type="button">All</button>
-        <button class="tab" data-status="playing" type="button">Playing</button>
-        <button class="tab" data-status="completed" type="button">Completed</button>
-        <button class="tab" data-status="wishlist" type="button">Wishlist</button>
-        <button class="tab" data-status="dropped" type="button">Dropped</button>
+    <section class="hero-strip" aria-label="Library overview">
+      <div class="hero-copy">
+        <h1>Track every world you’ve played.</h1>
+        <p>Personal video game diary, backlog shelf, and rating archive.</p>
       </div>
 
-      <div class="toolbar-controls">
-        <input
-          id="searchInput"
-          class="input"
-          type="search"
-          placeholder="Search title or studio..."
-          aria-label="Search games"
-        />
-        <select id="sortSelect" class="select" aria-label="Sort games">
-          <option value="newest">Newest Logged</option>
-          <option value="rating">Highest Rated</option>
-          <option value="hours">Most Hours</option>
-          <option value="title">Title (A–Z)</option>
-        </select>
+      <div class="stats-row">
+        <div class="stat-item">
+          <span class="stat-value" id="statTotal">0</span>
+          <span class="stat-label">Logged</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-value" id="statCompleted">0</span>
+          <span class="stat-label">Completed</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-value" id="statPlaying">0</span>
+          <span class="stat-label">Playing</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-value" id="statAvgScore">0.0</span>
+          <span class="stat-label">Avg Score</span>
+        </div>
       </div>
     </section>
 
-    <section id="statsStrip" class="stats-strip" aria-label="Collection summary">
-      <div class="stat-pill">Total: <strong id="statTotal">0</strong></div>
-      <div class="stat-pill">Completed: <strong id="statCompleted">0</strong></div>
-      <div class="stat-pill">Hours: <strong id="statHours">0</strong></div>
-      <div class="stat-pill">Avg Rating: <strong id="statAvgRating">—</strong></div>
+    <section class="toolbar" aria-label="Catalog filters">
+      <div class="tabs" id="statusTabs" role="tablist">
+        <button type="button" class="tab-btn active" data-status="All">All</button>
+        <button type="button" class="tab-btn" data-status="Playing">Playing</button>
+        <button type="button" class="tab-btn" data-status="Completed">Completed</button>
+        <button type="button" class="tab-btn" data-status="Backlog">Backlog</button>
+        <button type="button" class="tab-btn" data-status="Dropped">Dropped</button>
+      </div>
+
+      <div class="toolbar-right">
+        <span class="catalog-count mono" id="catalogSummary">0 entries</span>
+        <label class="limit-group" for="limitSelect">
+          <span>Show</span>
+          <select id="limitSelect" class="limit-select">
+            <option value="">All</option>
+            <option value="4">4</option>
+            <option value="8">8</option>
+          </select>
+        </label>
+      </div>
     </section>
 
-    <section id="gamesGrid" class="games-grid" aria-live="polite"></section>
+    <section class="poster-grid" id="posterGrid" aria-live="polite"></section>
   </main>
 
-  <div id="detailModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
-    <div class="modal-card">
+  <div class="modal-backdrop" id="detailModal" role="dialog" aria-modal="true" aria-labelledby="detailModalHeader">
+    <div class="modal-panel detail-panel">
       <div class="modal-header">
-        <div>
-          <span id="detailStatusBadge" class="badge"></span>
-          <h2 id="detailTitle" class="modal-title"></h2>
-          <p id="detailMeta" class="modal-sub"></p>
+        <h2 class="modal-title mono" id="detailModalHeader">ENTRY DETAILS</h2>
+        <button type="button" class="btn btn-sm" id="closeDetailBtn">Esc</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="detail-layout">
+          <div class="detail-poster" id="detailPosterSlot"></div>
+
+          <div class="detail-info">
+            <div><span class="status-badge" id="detailStatusBadge"></span></div>
+            <h3 class="detail-heading" id="detailTitle"></h3>
+            <div class="detail-submeta">
+              <span id="detailPlatform"></span>
+              <span>•</span>
+              <span id="detailYear"></span>
+              <span>•</span>
+              <span id="detailIdTag"></span>
+            </div>
+
+            <div class="detail-score-box">
+              <span class="mono detail-score-label">PLAYER RATING</span>
+              <span class="detail-score-num" id="detailRating"></span>
+            </div>
+
+            <div>
+              <div class="detail-review-label mono">Diary Note</div>
+              <p class="detail-review-text" id="detailReview"></p>
+            </div>
+          </div>
         </div>
-        <button id="closeDetailModalBtn" class="btn-icon" type="button" aria-label="Close modal">&times;</button>
-      </div>
-
-      <div class="detail-metrics">
-        <div><span>Rating</span><strong id="detailRating"></strong></div>
-        <div><span>Hours</span><strong id="detailHours"></strong></div>
-        <div><span>Platform</span><strong id="detailPlatform"></strong></div>
-      </div>
-
-      <div class="detail-review-block">
-        <h3>Review &amp; Notes</h3>
-        <p id="detailReview"></p>
       </div>
 
       <div class="modal-footer">
-        <button id="deleteGameBtn" class="btn btn-danger" type="button">Delete</button>
-        <button id="editFromDetailBtn" class="btn btn-primary" type="button">Edit Entry</button>
+        <button type="button" class="btn btn-sm btn-danger" id="detailDeleteBtn">Delete Entry</button>
+        <div class="modal-footer-right">
+          <button type="button" class="btn btn-sm" id="detailCloseFooterBtn">Close</button>
+          <button type="button" class="btn btn-sm btn-primary" id="detailEditBtn">Edit Entry</button>
+        </div>
       </div>
     </div>
   </div>
 
-  <div id="formModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="formModalTitle">
-    <div class="modal-card">
+  <div class="modal-backdrop" id="gameModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-panel">
       <div class="modal-header">
-        <h2 id="formModalTitle" class="modal-title">Log Game</h2>
-        <button id="closeFormModalBtn" class="btn-icon" type="button" aria-label="Close form">&times;</button>
+        <h2 class="modal-title" id="modalTitle">Log Game</h2>
+        <button type="button" class="btn btn-sm" id="closeModalBtn">Esc</button>
       </div>
 
-      <form id="gameForm" class="game-form" novalidate>
-        <input type="hidden" id="gameIdInput" />
+      <form id="gameForm" novalidate>
+        <div class="modal-body">
+          <div class="modal-alert mono" id="modalAlert" role="alert"></div>
+          <input type="hidden" id="gameIdField" />
 
-        <div class="form-row">
-          <label class="label" for="titleInput">Game Title *</label>
-          <input id="titleInput" class="input" type="text" required maxlength="120" placeholder="e.g. Disco Elysium" />
-        </div>
+          <div class="form-grid">
+            <div class="form-group full">
+              <label class="form-label" for="titleField">Title *</label>
+              <input type="text" id="titleField" class="form-control" placeholder="e.g., Shadow of the Colossus" />
+            </div>
 
-        <div class="form-grid-2">
-          <div class="form-row">
-            <label class="label" for="studioInput">Studio / Developer</label>
-            <input id="studioInput" class="input" type="text" maxlength="80" placeholder="e.g. ZA/UM" />
+            <div class="form-group">
+              <label class="form-label" for="platformField">Platform *</label>
+              <input type="text" id="platformField" class="form-control" placeholder="PC, PS5, Switch, Xbox" />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="yearField">Release Year</label>
+              <input type="number" id="yearField" class="form-control mono" min="1970" max="2030" placeholder="2026" />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="statusField">Status</label>
+              <select id="statusField" class="form-control">
+                <option value="Backlog">Backlog</option>
+                <option value="Playing">Playing</option>
+                <option value="Completed">Completed</option>
+                <option value="Dropped">Dropped</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="ratingField">Rating (0 – 10)</label>
+              <input type="number" id="ratingField" class="form-control mono" min="0" max="10" step="0.5" value="0" />
+            </div>
+
+            <div class="form-group full">
+              <label class="form-label" for="coverUrlField">Cover Image URL</label>
+              <input type="url" id="coverUrlField" class="form-control" placeholder="https://..." />
+            </div>
+
+            <div class="form-group full">
+              <label class="form-label" for="reviewField">Player Note</label>
+              <textarea id="reviewField" class="form-control" placeholder="Write your thoughts, favorite moments, or completion notes..."></textarea>
+            </div>
           </div>
-
-          <div class="form-row">
-            <label class="label" for="platformInput">Platform</label>
-            <select id="platformInput" class="select">
-              <option value="PC">PC</option>
-              <option value="PS5">PS5</option>
-              <option value="Switch">Switch</option>
-              <option value="Xbox">Xbox</option>
-              <option value="Steam Deck">Steam Deck</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="form-grid-3">
-          <div class="form-row">
-            <label class="label" for="statusInput">Status *</label>
-            <select id="statusInput" class="select" required>
-              <option value="playing">Playing</option>
-              <option value="completed">Completed</option>
-              <option value="wishlist">Wishlist</option>
-              <option value="dropped">Dropped</option>
-            </select>
-          </div>
-
-          <div class="form-row">
-            <label class="label" for="ratingInput">Rating (0–5)</label>
-            <input id="ratingInput" class="input" type="number" min="0" max="5" step="0.5" placeholder="4.5" />
-          </div>
-
-          <div class="form-row">
-            <label class="label" for="hoursInput">Hours Played</label>
-            <input id="hoursInput" class="input" type="number" min="0" max="9999" step="0.5" placeholder="24" />
-          </div>
-        </div>
-
-        <div class="form-row">
-          <label class="label" for="coverUrlInput">Cover Image URL</label>
-          <input id="coverUrlInput" class="input" type="url" placeholder="https://..." />
-        </div>
-
-        <div class="form-row">
-          <label class="label" for="reviewInput">Diary Note / Review</label>
-          <textarea id="reviewInput" class="textarea" rows="3" maxlength="1000" placeholder="Write your thoughts..."></textarea>
         </div>
 
         <div class="modal-footer">
-          <button id="cancelFormBtn" class="btn btn-ghost" type="button">Cancel</button>
-          <button id="submitFormBtn" class="btn btn-primary" type="submit">Save Entry</button>
+          <div class="modal-footer-right">
+            <button type="button" class="btn btn-sm" id="cancelModalBtn">Cancel</button>
+            <button type="submit" class="btn btn-sm btn-primary" id="saveGameBtn">Save Entry</button>
+          </div>
         </div>
       </form>
     </div>
   </div>
 
-  <script src="app.js"></script>
+  <script src="./app.js"></script>
 </body>
 </html>
