@@ -1,5 +1,7 @@
 export const VALID_STATUSES = ["Playing", "Completed", "Backlog", "Dropped"];
 
+let nextId = 5;
+
 const games = [
   {
     id: 1,
@@ -53,4 +55,22 @@ export function getAllGames() {
 
 export function getGameById(id) {
   return games.find((game) => game.id === id) || null;
+}
+
+export function createGame(data) {
+  const currentYear = new Date().getFullYear();
+
+  const newGame = {
+    id: nextId++,
+    title: data.title,
+    platform: data.platform,
+    year: data.year !== undefined ? data.year : currentYear,
+    status: data.status !== undefined ? data.status : "Backlog",
+    rating: data.rating !== undefined ? data.rating : 0,
+    coverUrl: data.coverUrl !== undefined ? data.coverUrl : "",
+    review: data.review !== undefined ? data.review : "",
+  };
+
+  games.unshift(newGame);
+  return { ...newGame };
 }
