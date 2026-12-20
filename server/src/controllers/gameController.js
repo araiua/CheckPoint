@@ -51,12 +51,22 @@ function validateGamePayload(payload, { isCreate = false } = {}) {
   if (payload.rating !== undefined) {
     if (
       typeof payload.rating !== "number" ||
+      Number.isNaN(payload.rating) ||
       payload.rating < 0 ||
       payload.rating > 10 ||
       Math.round(payload.rating * 2) !== payload.rating * 2
     ) {
       return "Field 'rating' must be a number between 0 and 10 in 0.5 increments";
     }
+  }
+
+
+  if (payload.coverUrl !== undefined && typeof payload.coverUrl !== "string") {
+    return "Field 'coverUrl' must be a string";
+  }
+
+  if (payload.review !== undefined && typeof payload.review !== "string") {
+    return "Field 'review' must be a string";
   }
 
   return null;
