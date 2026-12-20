@@ -3,6 +3,7 @@ import {
   getGameById,
   createGame,
   updateGame,
+  deleteGame,
 } from "../models/gameModel.js";
 
 export function listGames(req, res) {
@@ -58,4 +59,14 @@ export function editGame(req, res) {
   }
 
   return res.status(200).json(updated);
+}
+
+export function removeGame(req, res) {
+  const deleted = deleteGame(req.gameId);
+
+  if (!deleted) {
+    return res.status(404).json({ error: "Game not found" });
+  }
+
+  return res.status(204).send();
 }

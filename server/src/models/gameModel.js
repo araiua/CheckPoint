@@ -156,3 +156,13 @@ export function updateGame(id, data) {
   games[index] = updated;
   return { ...updated };
 }
+
+export function deleteGame(id) {
+  const index = games.findIndex((game) => game.id === id);
+  if (index === -1) {
+    return false;
+  }
+
+  games.splice(index, 1);
+  return true;
+}
