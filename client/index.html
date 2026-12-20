@@ -24,11 +24,80 @@
         </span>
         <span class="brand-title">CheckPoint</span>
       </a>
+
+      <div class="header-actions">
+        <input
+          type="search"
+          id="searchInput"
+          class="search-input"
+          placeholder="Search games, platforms, notes..."
+          aria-label="Search games"
+        />
+        <button
+          type="button"
+          class="btn btn-icon"
+          id="themeToggleBtn"
+          title="Switch theme"
+          aria-label="Switch theme"
+        >
+          <span id="themeIcon"></span>
+        </button>
+      </div>
     </div>
   </header>
 
   <main class="container">
+    <section class="hero-strip" aria-label="Library overview">
+      <div class="hero-copy">
+        <h1>Track every world you’ve played.</h1>
+        <p>Personal video game diary, backlog shelf, and rating archive.</p>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-item">
+          <span class="stat-value" id="statTotal">0</span>
+          <span class="stat-label">Logged</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-value" id="statCompleted">0</span>
+          <span class="stat-label">Completed</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-value" id="statPlaying">0</span>
+          <span class="stat-label">Playing</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-value" id="statAvgScore">0.0</span>
+          <span class="stat-label">Avg Score</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="toolbar" aria-label="Catalog filters">
+      <div class="tabs" id="statusTabs" role="tablist">
+        <button type="button" class="tab-btn active" data-status="All">All</button>
+        <button type="button" class="tab-btn" data-status="Playing">Playing</button>
+        <button type="button" class="tab-btn" data-status="Completed">Completed</button>
+        <button type="button" class="tab-btn" data-status="Backlog">Backlog</button>
+        <button type="button" class="tab-btn" data-status="Dropped">Dropped</button>
+      </div>
+
+      <div class="toolbar-right">
+        <span class="catalog-count mono" id="catalogSummary">0 entries</span>
+        <label class="limit-group" for="limitSelect">
+          <span>Show</span>
+          <select id="limitSelect" class="limit-select">
+            <option value="">All</option>
+            <option value="4">4</option>
+            <option value="8">8</option>
+          </select>
+        </label>
+      </div>
+    </section>
+
     <section class="poster-grid" id="posterGrid" aria-live="polite"></section>
   </main>
+
+  <script src="./app.js"></script>
 </body>
 </html>
