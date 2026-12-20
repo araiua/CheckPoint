@@ -6,9 +6,16 @@ import {
 } from "../models/gameModel.js";
 
 export function listGames(req, res) {
-  const results = getAllGames();
+  const { search, status } = req.query;
+
+  const results = getAllGames({
+    search: typeof search === "string" ? search : undefined,
+    status: typeof status === "string" ? status : undefined,
+  });
+
   return res.status(200).json(results);
 }
+
 
 export function getGame(req, res) {
   const game = getGameById(req.gameId);

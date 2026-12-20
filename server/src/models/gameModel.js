@@ -92,8 +92,24 @@ const games = [
   },
 ];
 
-export function getAllGames() {
-  return games.map((game) => ({ ...game }));
+export function getAllGames({ search, status } = {}) {
+  let results = [...games];
+
+  if (status && status !== "All") {
+    const normalizedStatus = status.trim().toLowerCase();
+    results = results.filter(
+      (game) => game.status.toLowerCase() === normalizedStatus
+    );
+  }
+
+  if (search && search.trim() !== "") {
+    const query = search.trim().toLowerCase();
+    results = results.filter((game) =>
+      game.title.toLowerCase().includes(query)
+    );
+  }
+
+  return results.map((game) => ({ ...game }));
 }
 
 export function getGameById(id) {
