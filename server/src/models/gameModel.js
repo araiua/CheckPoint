@@ -1,6 +1,6 @@
 export const VALID_STATUSES = ["Playing", "Completed", "Backlog", "Dropped"];
 
-let nextId = 5;
+let nextId = 9;
 
 const games = [
   {
@@ -47,14 +47,58 @@ const games = [
       "https://images.igdb.com/igdb/image/upload/t_cover_big/co670h.webp",
     review: "Act 2 shadow-cursed lands have incredible reactivity.",
   },
+  {
+    id: 5,
+    title: "Outer Wilds",
+    platform: "PC",
+    year: 2019,
+    status: "Completed",
+    rating: 10,
+    coverUrl:
+      "https://images.igdb.com/igdb/image/upload/t_cover_big/co1qv5.webp",
+    review: "Curiosity-driven clockwork solar system you can only play once.",
+  },
+  {
+    id: 6,
+    title: "Signalis",
+    platform: "Switch",
+    year: 2022,
+    status: "Backlog",
+    rating: 0,
+    coverUrl:
+      "https://images.igdb.com/igdb/image/upload/t_cover_big/co594r.webp",
+    review: "Queued up for late-night survival horror sessions.",
+  },
+  {
+    id: 7,
+    title: "Cyberpunk 2077",
+    platform: "Xbox",
+    year: 2020,
+    status: "Dropped",
+    rating: 7.5,
+    coverUrl:
+      "https://images.igdb.com/igdb/image/upload/t_cover_big/co4hk8.webp",
+    review: "Strong worldbuilding, paused halfway to clear shorter titles.",
+  },
+  {
+    id: 8,
+    title: "Hades II",
+    platform: "PC",
+    year: 2024,
+    status: "Backlog",
+    rating: 8.5,
+    coverUrl: "",
+    review: "Waiting to dive deeper into the surface route.",
+  },
 ];
 
 export function getAllGames() {
-  return games;
+  return games.map((game) => ({ ...game }));
 }
 
 export function getGameById(id) {
-  return games.find((game) => game.id === id) || null;
+  const found = games.find((game) => game.id === id);
+  return found ? { ...found } : null;
 }
 
 export function createGame(data) {
