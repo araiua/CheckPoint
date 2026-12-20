@@ -1,327 +1,562 @@
-const API_BASE = '/api/games';
-
 const state = {
   games: [],
-  filterStatus: 'all',
-  search: '',
-  sort: 'newest',
-  selectedGame: null,
+  status: "All",
+  search: "",
+  limit: "",
+  activeDetailGame: null,
 };
 
-const els = {
-  gamesGrid: document.getElementById('gamesGrid'),
-  errorBanner: document.getElementById('errorBanner'),
-  errorBannerText: document.getElementById('errorBannerText'),
-  closeErrorBtn: document.getElementById('closeErrorBtn'),
-  statusTabs: document.getElementById('statusTabs'),
-  searchInput: document.getElementById('searchInput'),
-  sortSelect: document.getElementById('sortSelect'),
-  statTotal: document.getElementById('statTotal'),
-  statCompleted: document.getElementById('statCompleted'),
-  statHours: document.getElementById('statHours'),
-  statAvgRating: document.getElementById('statAvgRating'),
-  themeToggleBtn: document.getElementById('themeToggleBtn'),
-  openAddModalBtn: document.getElementById('openAddModalBtn'),
-  detailModal: document.getElementById('detailModal'),
-  closeDetailModalBtn: document.getElementById('closeDetailModalBtn'),
-  detailStatusBadge: document.getElementById('detailStatusBadge'),
-  detailTitle: document.getElementById('detailTitle'),
-  detailMeta: document.getElementById('detailMeta'),
-  detailRating: document.getElementById('detailRating'),
-  detailHours: document.getElementById('detailHours'),
-  detailPlatform: document.getElementById('detailPlatform'),
-  detailReview: document.getElementById('detailReview'),
-  deleteGameBtn: document.getElementById('deleteGameBtn'),
-  editFromDetailBtn: document.getElementById('editFromDetailBtn'),
-  formModal: document.getElementById('formModal'),
-  formModalTitle: document.getElementById('formModalTitle'),
-  closeFormModalBtn: document.getElementById('closeFormModalBtn'),
-  cancelFormBtn: document.getElementById('cancelFormBtn'),
-  gameForm: document.getElementById('gameForm'),
-  gameIdInput: document.getElementById('gameIdInput'),
-  titleInput: document.getElementById('titleInput'),
-  studioInput: document.getElementById('studioInput'),
-  platformInput: document.getElementById('platformInput'),
-  statusInput: document.getElementById('statusInput'),
-  ratingInput: document.getElementById('ratingInput'),
-  hoursInput: document.getElementById('hoursInput'),
-  coverUrlInput: document.getElementById('coverUrlInput'),
-  reviewInput: document.getElementById('reviewInput'),
+const elements = {
+  html: document.documentElement,
+  themeToggleBtn: document.getElementById("themeToggleBtn"),
+  themeIcon: document.getElementById("themeIcon"),
+  devToggleBtn: document.getElementById("devToggleBtn"),
+  devDrawer: document.getElementById("devDrawer"),
+  searchInput: document.getElementById("searchInput"),
+  statusTabs: document.getElementById("statusTabs"),
+  limitSelect: document.getElementById("limitSelect"),
+  liveRequestPath: document.getElementById("liveRequestPath"),
+  liveRequestStatus: document.getElementById("liveRequestStatus"),
+  test404Btn: document.getElementById("test404Btn"),
+  test400Btn: document.getElementById("test400Btn"),
+  globalAlert: document.getElementById("globalAlert"),
+  globalAlertText: document.getElementById("globalAlertText"),
+  dismissGlobalAlert: document.getElementById("dismissGlobalAlert"),
+  statTotal: document.getElementById("statTotal"),
+  statCompleted: document.getElementById("statCompleted"),
+  statPlaying: document.getElementById("statPlaying"),
+  statAvgScore: document.getElementById("statAvgScore"),
+  catalogSummary: document.getElementById("catalogSummary"),
+  posterGrid: document.getElementById("posterGrid"),
+  openCreateBtn: document.getElementById("openCreateBtn"),
+  detailModal: document.getElementById("detailModal"),
+  closeDetailBtn: document.getElementById("closeDetailBtn"),
+  detailCloseFooterBtn: document.getElementById("detailCloseFooterBtn"),
+  detailPosterSlot: document.getElementById("detailPosterSlot"),
+  detailStatusBadge: document.getElementById("detailStatusBadge"),
+  detailTitle: document.getElementById("detailTitle"),
+  detailPlatform: document.getElementById("detailPlatform"),
+  detailYear: document.getElementById("detailYear"),
+  detailIdTag: document.getElementById("detailIdTag"),
+  detailRating: document.getElementById("detailRating"),
+  detailReview: document.getElementById("detailReview"),
+  detailEditBtn: document.getElementById("detailEditBtn"),
+  detailDeleteBtn: document.getElementById("detailDeleteBtn"),
+  gameModal: document.getElementById("gameModal"),
+  modalTitle: document.getElementById("modalTitle"),
+  closeModalBtn: document.getElementById("closeModalBtn"),
+  cancelModalBtn: document.getElementById("cancelModalBtn"),
+  modalAlert: document.getElementById("modalAlert"),
+  gameForm: document.getElementById("gameForm"),
+  gameIdField: document.getElementById("gameIdField"),
+  titleField: document.getElementById("titleField"),
+  platformField: document.getElementById("platformField"),
+  yearField: document.getElementById("yearField"),
+  statusField: document.getElementById("statusField"),
+  ratingField: document.getElementById("ratingField"),
+  coverUrlField: document.getElementById("coverUrlField"),
+  reviewField: document.getElementById("reviewField"),
 };
 
-function showError(message) {
-  els.errorBannerText.textContent = message;
-  els.errorBanner.classList.remove('hidden');
-}
+const SUN_SVG =
+  '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>';
+const MOON_SVG =
+  '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
 
-function hideError() {
-  els.errorBanner.classList.add('hidden');
-  els.errorBannerText.textContent = '';
+function applyTheme(theme) {
+  elements.html.setAttribute("data-theme", theme);
+  localStorage.setItem("checkpoint-theme", theme);
+  elements.themeIcon.innerHTML = theme === "dark" ? SUN_SVG : MOON_SVG;
 }
 
 function initTheme() {
-  const saved = localStorage.getItem('checkpoint-theme') || 'dark';
-  document.documentElement.setAttribute('data-theme', saved);
-  els.themeToggleBtn.textContent = saved === 'dark' ? 'Light Mode' : 'Dark Mode';
+  const saved = localStorage.getItem("checkpoint-theme");
+  applyTheme(saved === "light" || saved === "dark" ? saved : "dark");
 }
 
-function toggleTheme() {
-  const current = document.documentElement.getAttribute('data-theme');
-  const next = current === 'dark' ? 'light' : 'dark';
-  document.documentElement.setAttribute('data-theme', next);
-  localStorage.setItem('checkpoint-theme', next);
-  els.themeToggleBtn.textContent = next === 'dark' ? 'Light Mode' : 'Dark Mode';
+function updateTelemetry(method, url, status) {
+  elements.liveRequestPath.textContent = method + " " + url;
+  elements.liveRequestStatus.textContent = String(status);
 }
 
-async function apiRequest(url, options = {}) {
-  const res = await fetch(url, {
-    headers: { 'Content-Type': 'application/json' },
-    ...options,
-  });
+function showGlobalError(status, message) {
+  elements.globalAlertText.textContent = "HTTP " + status + ": " + message;
+  elements.globalAlert.classList.add("visible");
+}
 
-  if (res.status === 204) return null;
+function hideGlobalError() {
+  elements.globalAlert.classList.remove("visible");
+  elements.globalAlertText.textContent = "";
+}
 
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    throw new Error(data.error || data.message || `Request failed (${res.status})`);
+function showModalError(status, message) {
+  elements.modalAlert.textContent = "HTTP " + status + ": " + message;
+  elements.modalAlert.classList.add("visible");
+}
+
+function hideModalError() {
+  elements.modalAlert.classList.remove("visible");
+  elements.modalAlert.textContent = "";
+}
+
+function buildGamesQueryUrl() {
+  const params = new URLSearchParams();
+  if (state.status && state.status !== "All") {
+    params.set("status", state.status);
   }
-  return data;
+  if (state.search.trim() !== "") {
+    params.set("search", state.search.trim());
+  }
+  if (state.limit !== "") {
+    params.set("limit", state.limit);
+  }
+  const queryString = params.toString();
+  return queryString ? "/api/games?" + queryString : "/api/games";
 }
 
-async function loadGames() {
-  try {
-    hideError();
-    const params = new URLSearchParams();
-    if (state.filterStatus !== 'all') params.set('status', state.filterStatus);
-    if (state.search.trim()) params.set('search', state.search.trim());
-    if (state.sort) params.set('sort', state.sort);
+async function fetchGames() {
+  const url = buildGamesQueryUrl();
 
-    const query = params.toString();
-    const result = await apiRequest(query ? `${API_BASE}?${query}` : API_BASE);
-    state.games = Array.isArray(result) ? result : result.games || [];
-    renderStats();
+  try {
+    const response = await fetch(url);
+    updateTelemetry("GET", url, response.status);
+
+    const data = await response.json();
+    if (!response.ok) {
+      showGlobalError(response.status, data.error || "Failed to load games");
+      return;
+    }
+
+    state.games = data;
+    updateStats();
     renderGames();
   } catch (err) {
-    showError(err.message);
+    showGlobalError(0, "Network error reaching /api/games");
   }
 }
 
-function renderStats() {
+function updateStats() {
   const total = state.games.length;
-  const completed = state.games.filter((g) => g.status === 'completed').length;
-  const hours = state.games.reduce((sum, g) => sum + (Number(g.hoursPlayed) || 0), 0);
-  const rated = state.games.filter((g) => typeof g.rating === 'number' && g.rating > 0);
-  const avg = rated.length
-    ? (rated.reduce((sum, g) => sum + g.rating, 0) / rated.length).toFixed(1)
-    : '—';
+  const completed = state.games.filter((g) => g.status === "Completed").length;
+  const playing = state.games.filter((g) => g.status === "Playing").length;
+  const rated = state.games.filter((g) => Number(g.rating) > 0);
+  const avg =
+    rated.length > 0
+      ? (
+          rated.reduce((sum, g) => sum + Number(g.rating), 0) / rated.length
+        ).toFixed(1)
+      : "0.0";
 
-  els.statTotal.textContent = total;
-  els.statCompleted.textContent = completed;
-  els.statHours.textContent = `${hours}h`;
-  els.statAvgRating.textContent = avg === '—' ? '—' : `${avg} / 5`;
+  elements.statTotal.textContent = String(total);
+  elements.statCompleted.textContent = String(completed);
+  elements.statPlaying.textContent = String(playing);
+  elements.statAvgScore.textContent = avg;
+}
+
+function createFallbackPoster(game) {
+  const fallback = document.createElement("div");
+  fallback.className = "poster-fallback";
+
+  const top = document.createElement("div");
+  top.className = "poster-fallback-top";
+  top.innerHTML =
+    "<span>#" +
+    String(game.id).padStart(2, "0") +
+    "</span><span>" +
+    game.year +
+    "</span>";
+
+  const title = document.createElement("div");
+  title.className = "poster-fallback-title";
+  title.textContent = game.title;
+
+  const footer = document.createElement("div");
+  footer.className = "poster-fallback-footer";
+  footer.textContent = game.platform;
+
+  fallback.append(top, title, footer);
+  return fallback;
+}
+
+function buildPosterVisual(game) {
+  if (game.coverUrl && game.coverUrl.trim() !== "") {
+    const img = document.createElement("img");
+    img.className = "poster-img";
+    img.src = game.coverUrl;
+    img.alt = game.title + " cover art";
+    img.loading = "lazy";
+    img.onerror = () => {
+      img.replaceWith(createFallbackPoster(game));
+    };
+    return img;
+  }
+  return createFallbackPoster(game);
 }
 
 function renderGames() {
-  if (!state.games.length) {
-    els.gamesGrid.innerHTML = `
-      <div class="empty-state">
-        <p>No games logged for this view yet.</p>
-        <p class="muted">Click <strong>+ Log Game</strong> to add your first entry.</p>
-      </div>
-    `;
+  elements.posterGrid.innerHTML = "";
+  const count = state.games.length;
+  elements.catalogSummary.textContent =
+    count + (count === 1 ? " entry" : " entries");
+
+  if (count === 0) {
+    const empty = document.createElement("div");
+    empty.className = "empty-state";
+    empty.textContent =
+      "No games match your current filter. Click + Log Game to add one.";
+    elements.posterGrid.appendChild(empty);
     return;
   }
 
-  els.gamesGrid.innerHTML = state.games
-    .map((game) => {
-      const id = game._id || game.id;
-      const ratingText = game.rating ? `★ ${Number(game.rating).toFixed(1)}` : 'Unrated';
-      const hoursText = game.hoursPlayed ? `${game.hoursPlayed}h` : '0h';
-      const cover = game.coverUrl
-        ? `<img class="card-cover" src="${escapeHtml(game.coverUrl)}" alt="${escapeHtml(game.title)}" loading="lazy" />`
-        : `<div class="card-cover-placeholder">${escapeHtml((game.title || '?').slice(0, 2).toUpperCase())}</div>`;
+  state.games.forEach((game) => {
+    const card = document.createElement("article");
+    card.className = "game-card";
+    card.tabIndex = 0;
+    card.setAttribute("role", "button");
+    card.setAttribute("aria-label", "Open details for " + game.title);
 
-      return `
-        <article class="game-card" data-id="${escapeHtml(id)}">
-          ${cover}
-          <div class="card-body">
-            <div class="card-top">
-              <span class="badge badge-${escapeHtml(game.status || 'playing')}">${escapeHtml(game.status || 'playing')}</span>
-              <span class="card-platform">${escapeHtml(game.platform || 'PC')}</span>
-            </div>
-            <h3 class="card-title">${escapeHtml(game.title)}</h3>
-            <p class="card-studio">${escapeHtml(game.studio || 'Independent')}</p>
-            <div class="card-footer">
-              <span class="card-rating">${ratingText}</span>
-              <span class="card-hours">${hoursText}</span>
-            </div>
-          </div>
-        </article>
-      `;
-    })
-    .join('');
-}
+    card.addEventListener("click", () => openDetailModal(game));
+    card.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        openDetailModal(game);
+      }
+    });
 
-function escapeHtml(str) {
-  return String(str ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+    const posterFrame = document.createElement("div");
+    posterFrame.className = "poster-frame";
+
+    const badge = document.createElement("span");
+    badge.className = "status-badge status-" + game.status + " poster-top-badge";
+    badge.textContent = game.status;
+
+    posterFrame.append(badge, buildPosterVisual(game));
+
+    const overlay = document.createElement("div");
+    overlay.className = "card-overlay";
+
+    const editBtn = document.createElement("button");
+    editBtn.type = "button";
+    editBtn.className = "overlay-btn";
+    editBtn.textContent = "Edit";
+    editBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      openEditModal(game);
+    });
+
+    const deleteBtn = document.createElement("button");
+    deleteBtn.type = "button";
+    deleteBtn.className = "overlay-btn overlay-btn-danger";
+    deleteBtn.textContent = "Delete";
+    deleteBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      handleDeleteGame(game.id);
+    });
+
+    overlay.append(editBtn, deleteBtn);
+    posterFrame.appendChild(overlay);
+
+    const body = document.createElement("div");
+    body.className = "card-body";
+
+    const titleEl = document.createElement("h3");
+    titleEl.className = "card-title";
+    titleEl.textContent = game.title;
+
+    const metaRow = document.createElement("div");
+    metaRow.className = "card-meta-row";
+
+    const platformYear = document.createElement("span");
+    platformYear.textContent = game.platform + " · " + game.year;
+
+    const ratingChip = document.createElement("span");
+    ratingChip.className = "rating-chip";
+    ratingChip.textContent =
+      Number(game.rating) > 0
+        ? Number(game.rating).toFixed(1) + " / 10"
+        : "Unrated";
+
+    metaRow.append(platformYear, ratingChip);
+
+    const track = document.createElement("div");
+    track.className = "rating-track";
+    const fill = document.createElement("div");
+    fill.className = "rating-fill";
+    fill.style.width = (Number(game.rating) / 10) * 100 + "%";
+    track.appendChild(fill);
+
+    body.append(titleEl, metaRow, track);
+
+    if (game.review && game.review.trim() !== "") {
+      const reviewEl = document.createElement("p");
+      reviewEl.className = "card-review";
+      reviewEl.textContent = game.review;
+      body.appendChild(reviewEl);
+    }
+
+    card.append(posterFrame, body);
+    elements.posterGrid.appendChild(card);
+  });
 }
 
 function openDetailModal(game) {
-  state.selectedGame = game;
-  els.detailStatusBadge.textContent = game.status || 'playing';
-  els.detailStatusBadge.className = `badge badge-${game.status || 'playing'}`;
-  els.detailTitle.textContent = game.title;
-  els.detailMeta.textContent = `${game.studio || 'Unknown Studio'} • Logged ${formatDate(game.createdAt)}`;
-  els.detailRating.textContent = game.rating ? `${game.rating} / 5` : 'Not rated';
-  els.detailHours.textContent = `${game.hoursPlayed || 0} hrs`;
-  els.detailPlatform.textContent = game.platform || 'PC';
-  els.detailReview.textContent = game.review?.trim() || 'No diary notes added for this game yet.';
-  els.detailModal.classList.remove('hidden');
+  state.activeDetailGame = game;
+  elements.detailPosterSlot.innerHTML = "";
+  elements.detailPosterSlot.appendChild(buildPosterVisual(game));
+
+  elements.detailStatusBadge.className = "status-badge status-" + game.status;
+  elements.detailStatusBadge.textContent = game.status;
+  elements.detailTitle.textContent = game.title;
+  elements.detailPlatform.textContent = game.platform;
+  elements.detailYear.textContent = String(game.year);
+  elements.detailIdTag.textContent = "ID #" + game.id;
+  elements.detailRating.textContent =
+    Number(game.rating) > 0
+      ? Number(game.rating).toFixed(1) + " / 10"
+      : "Not rated yet";
+  elements.detailReview.textContent =
+    game.review && game.review.trim() !== ""
+      ? game.review
+      : "No diary note written for this game yet.";
+
+  elements.detailModal.classList.add("open");
 }
 
 function closeDetailModal() {
-  els.detailModal.classList.add('hidden');
-  state.selectedGame = null;
+  elements.detailModal.classList.remove("open");
+  state.activeDetailGame = null;
 }
 
-function openFormModal(game = null) {
-  hideError();
-  if (game) {
-    els.formModalTitle.textContent = 'Edit Game Entry';
-    els.gameIdInput.value = game._id || game.id || '';
-    els.titleInput.value = game.title || '';
-    els.studioInput.value = game.studio || '';
-    els.platformInput.value = game.platform || 'PC';
-    els.statusInput.value = game.status || 'playing';
-    els.ratingInput.value = game.rating ?? '';
-    els.hoursInput.value = game.hoursPlayed ?? '';
-    els.coverUrlInput.value = game.coverUrl || '';
-    els.reviewInput.value = game.review || '';
-  } else {
-    els.formModalTitle.textContent = 'Log Game';
-    els.gameForm.reset();
-    els.gameIdInput.value = '';
-    els.platformInput.value = 'PC';
-    els.statusInput.value = 'playing';
-  }
-  els.formModal.classList.remove('hidden');
-  els.titleInput.focus();
+function openCreateModal() {
+  hideModalError();
+  elements.modalTitle.textContent = "Log New Game";
+  elements.gameIdField.value = "";
+  elements.titleField.value = "";
+  elements.platformField.value = "";
+  elements.yearField.value = String(new Date().getFullYear());
+  elements.statusField.value = "Backlog";
+  elements.ratingField.value = "0";
+  elements.coverUrlField.value = "";
+  elements.reviewField.value = "";
+  elements.gameModal.classList.add("open");
+  elements.titleField.focus();
 }
 
-function closeFormModal() {
-  els.formModal.classList.add('hidden');
-  els.gameForm.reset();
-  els.gameIdInput.value = '';
+function openEditModal(game) {
+  hideModalError();
+  elements.modalTitle.textContent = "Edit Entry #" + game.id;
+  elements.gameIdField.value = String(game.id);
+  elements.titleField.value = game.title;
+  elements.platformField.value = game.platform;
+  elements.yearField.value = String(game.year);
+  elements.statusField.value = game.status;
+  elements.ratingField.value = String(game.rating);
+  elements.coverUrlField.value = game.coverUrl || "";
+  elements.reviewField.value = game.review || "";
+  elements.gameModal.classList.add("open");
+  elements.titleField.focus();
 }
 
-async function handleFormSubmit(e) {
-  e.preventDefault();
-  hideError();
+function closeModal() {
+  elements.gameModal.classList.remove("open");
+  hideModalError();
+}
 
+function buildFormPayload() {
   const payload = {
-    title: els.titleInput.value.trim(),
-    studio: els.studioInput.value.trim(),
-    platform: els.platformInput.value,
-    status: els.statusInput.value,
-    rating: els.ratingInput.value === '' ? 0 : Number(els.ratingInput.value),
-    hoursPlayed: els.hoursInput.value === '' ? 0 : Number(els.hoursInput.value),
-    coverUrl: els.coverUrlInput.value.trim(),
-    review: els.reviewInput.value.trim(),
+    title: elements.titleField.value,
+    platform: elements.platformField.value,
+    status: elements.statusField.value,
+    coverUrl: elements.coverUrlField.value,
+    review: elements.reviewField.value,
   };
 
-  if (!payload.title) {
-    showError('Game title is required.');
-    return;
+  const rawYear = elements.yearField.value.trim();
+  if (rawYear !== "") {
+    payload.year = Number(rawYear);
   }
 
-  const editId = els.gameIdInput.value;
+  const rawRating = elements.ratingField.value.trim();
+  if (rawRating !== "") {
+    payload.rating = Number(rawRating);
+  }
+
+  return payload;
+}
+
+async function handleFormSubmit(event) {
+  event.preventDefault();
+  hideModalError();
+
+  const id = elements.gameIdField.value;
+  const isEdit = id !== "";
+  const method = isEdit ? "PATCH" : "POST";
+  const url = isEdit ? "/api/games/" + id : "/api/games";
+  const payload = buildFormPayload();
 
   try {
-    if (editId) {
-      await apiRequest(`${API_BASE}/${editId}`, {
-        method: 'PUT',
-        body: JSON.stringify(payload),
-      });
-    } else {
-      await apiRequest(API_BASE, {
-        method: 'POST',
-        body: JSON.stringify(payload),
-      });
+    const response = await fetch(url, {
+      method,
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+
+    updateTelemetry(method, url, response.status);
+    const data = await response.json();
+
+    if (!response.ok) {
+      const message = data.error || "Validation failed";
+      showModalError(response.status, message);
+      showGlobalError(response.status, message);
+      return;
     }
-    closeFormModal();
-    await loadGames();
+
+    hideGlobalError();
+    closeModal();
+    await fetchGames();
   } catch (err) {
-    showError(err.message);
+    showModalError(0, "Network error submitting game");
   }
 }
 
-async function handleDeleteSelected() {
-  if (!state.selectedGame) return;
-  const id = state.selectedGame._id || state.selectedGame.id;
+async function handleDeleteGame(id) {
+  const url = "/api/games/" + id;
 
   try {
-    await apiRequest(`${API_BASE}/${id}`, { method: 'DELETE' });
-    closeDetailModal();
-    await loadGames();
+    const response = await fetch(url, { method: "DELETE" });
+    updateTelemetry("DELETE", url, response.status);
+
+    if (!response.ok) {
+      const data = await response.json();
+      showGlobalError(response.status, data.error || "Delete failed");
+      return;
+    }
+
+    hideGlobalError();
+    if (state.activeDetailGame && state.activeDetailGame.id === id) {
+      closeDetailModal();
+    }
+    await fetchGames();
   } catch (err) {
-    showError(err.message);
+    showGlobalError(0, "Network error deleting game");
   }
 }
 
-function formatDate(iso) {
-  if (!iso) return 'recently';
-  const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? 'recently' : d.toLocaleDateString();
+async function triggerTest404() {
+  const url = "/api/games/999999";
+
+  try {
+    const response = await fetch(url);
+    updateTelemetry("GET", url, response.status);
+    const data = await response.json();
+    showGlobalError(response.status, data.error || "Not found");
+  } catch (err) {
+    showGlobalError(0, "Network error testing 404");
+  }
 }
 
-// Event bindings
-els.themeToggleBtn.addEventListener('click', toggleTheme);
-els.closeErrorBtn.addEventListener('click', hideError);
-els.openAddModalBtn.addEventListener('click', () => openFormModal(null));
-els.closeFormModalBtn.addEventListener('click', closeFormModal);
-els.cancelFormBtn.addEventListener('click', closeFormModal);
-els.gameForm.addEventListener('submit', handleFormSubmit);
+async function triggerTest400() {
+  const url = "/api/games";
+  const invalidPayload = {
+    title: "",
+    platform: "PC",
+  };
 
-els.closeDetailModalBtn.addEventListener('click', closeDetailModal);
-els.deleteGameBtn.addEventListener('click', handleDeleteSelected);
-els.editFromDetailBtn.addEventListener('click', () => {
-  const gameToEdit = state.selectedGame;
+  try {
+    const response = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(invalidPayload),
+    });
+
+    updateTelemetry("POST", url, response.status);
+    const data = await response.json();
+    showGlobalError(response.status, data.error || "Bad request");
+  } catch (err) {
+    showGlobalError(0, "Network error testing 400");
+  }
+}
+
+elements.themeToggleBtn.addEventListener("click", () => {
+  const current = elements.html.getAttribute("data-theme");
+  applyTheme(current === "dark" ? "light" : "dark");
+});
+
+elements.devToggleBtn.addEventListener("click", () => {
+  const isOpen = elements.devDrawer.classList.toggle("open");
+  elements.devToggleBtn.classList.toggle("active", isOpen);
+});
+
+let searchDebounceTimer;
+elements.searchInput.addEventListener("input", (event) => {
+  clearTimeout(searchDebounceTimer);
+  searchDebounceTimer = setTimeout(() => {
+    state.search = event.target.value;
+    fetchGames();
+  }, 180);
+});
+
+elements.statusTabs.addEventListener("click", (event) => {
+  const button = event.target.closest(".tab-btn");
+  if (!button) return;
+
+  document
+    .querySelectorAll(".tab-btn")
+    .forEach((btn) => btn.classList.remove("active"));
+  button.classList.add("active");
+
+  state.status = button.dataset.status;
+  fetchGames();
+});
+
+elements.limitSelect.addEventListener("change", (event) => {
+  state.limit = event.target.value;
+  fetchGames();
+});
+
+elements.openCreateBtn.addEventListener("click", openCreateModal);
+elements.closeModalBtn.addEventListener("click", closeModal);
+elements.cancelModalBtn.addEventListener("click", closeModal);
+elements.gameForm.addEventListener("submit", handleFormSubmit);
+
+elements.closeDetailBtn.addEventListener("click", closeDetailModal);
+elements.detailCloseFooterBtn.addEventListener("click", closeDetailModal);
+elements.detailEditBtn.addEventListener("click", () => {
+  if (!state.activeDetailGame) return;
+  const gameToEdit = state.activeDetailGame;
   closeDetailModal();
-  if (gameToEdit) openFormModal(gameToEdit);
+  openEditModal(gameToEdit);
+});
+elements.detailDeleteBtn.addEventListener("click", () => {
+  if (!state.activeDetailGame) return;
+  handleDeleteGame(state.activeDetailGame.id);
 });
 
-els.statusTabs.addEventListener('click', (e) => {
-  const tab = e.target.closest('.tab');
-  if (!tab) return;
-  els.statusTabs.querySelectorAll('.tab').forEach((t) => t.classList.remove('active'));
-  tab.classList.add('active');
-  state.filterStatus = tab.dataset.status;
-  loadGames();
+elements.test404Btn.addEventListener("click", triggerTest404);
+elements.test400Btn.addEventListener("click", triggerTest400);
+elements.dismissGlobalAlert.addEventListener("click", hideGlobalError);
+
+elements.gameModal.addEventListener("click", (event) => {
+  if (event.target === elements.gameModal) closeModal();
 });
 
-els.searchInput.addEventListener('input', (e) => {
-  state.search = e.target.value;
-  loadGames();
+elements.detailModal.addEventListener("click", (event) => {
+  if (event.target === elements.detailModal) closeDetailModal();
 });
 
-els.sortSelect.addEventListener('change', (e) => {
-  state.sort = e.target.value;
-  loadGames();
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") {
+    if (elements.gameModal.classList.contains("open")) closeModal();
+    if (elements.detailModal.classList.contains("open")) closeDetailModal();
+  }
+  if (
+    event.code === "Backquote" &&
+    !["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)
+  ) {
+    const isOpen = elements.devDrawer.classList.toggle("open");
+    elements.devToggleBtn.classList.toggle("active", isOpen);
+  }
 });
 
-els.gamesGrid.addEventListener('click', (e) => {
-  const card = e.target.closest('.game-card');
-  if (!card) return;
-  const id = card.dataset.id;
-  const game = state.games.find((g) => String(g._id || g.id) === String(id));
-  if (game) openDetailModal(game);
-});
-
-// Init
 initTheme();
-loadGames();
-
+fetchGames();
