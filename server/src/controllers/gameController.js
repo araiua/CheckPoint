@@ -106,7 +106,8 @@ export function addGame(req, res) {
 }
 
 export function editGame(req, res) {
-  const validationError = validateGamePayload(req.body, { isCreate: false });
+  const isPut = req.method === "PUT";
+  const validationError = validateGamePayload(req.body, { isCreate: isPut });
 
   if (validationError) {
     return res.status(400).json({ error: validationError });

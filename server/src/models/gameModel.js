@@ -126,13 +126,13 @@ export function createGame(data) {
 
   const newGame = {
     id: nextId++,
-    title: data.title,
-    platform: data.platform,
+    title: data.title.trim(),
+    platform: data.platform.trim(),
     year: data.year !== undefined ? data.year : currentYear,
     status: data.status !== undefined ? data.status : "Backlog",
     rating: data.rating !== undefined ? data.rating : 0,
-    coverUrl: data.coverUrl !== undefined ? data.coverUrl : "",
-    review: data.review !== undefined ? data.review : "",
+    coverUrl: data.coverUrl !== undefined ? data.coverUrl.trim() : "",
+    review: data.review !== undefined ? data.review.trim() : "",
   };
 
   games.unshift(newGame);
@@ -148,13 +148,13 @@ export function updateGame(id, data) {
   const existing = games[index];
   const updated = {
     ...existing,
-    ...(data.title !== undefined && { title: data.title }),
-    ...(data.platform !== undefined && { platform: data.platform }),
+    ...(data.title !== undefined && { title: data.title.trim() }),
+    ...(data.platform !== undefined && { platform: data.platform.trim() }),
     ...(data.year !== undefined && { year: data.year }),
     ...(data.status !== undefined && { status: data.status }),
     ...(data.rating !== undefined && { rating: data.rating }),
-    ...(data.coverUrl !== undefined && { coverUrl: data.coverUrl }),
-    ...(data.review !== undefined && { review: data.review }),
+    ...(data.coverUrl !== undefined && { coverUrl: data.coverUrl.trim() }),
+    ...(data.review !== undefined && { review: data.review.trim() }),
   };
 
   games[index] = updated;
