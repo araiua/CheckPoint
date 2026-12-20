@@ -92,7 +92,7 @@ const games = [
   },
 ];
 
-export function getAllGames({ search, status } = {}) {
+export function getAllGames({ search, status, limit } = {}) {
   let results = [...games];
 
   if (status && status !== "All") {
@@ -107,6 +107,10 @@ export function getAllGames({ search, status } = {}) {
     results = results.filter((game) =>
       game.title.toLowerCase().includes(query)
     );
+  }
+
+  if (limit !== undefined) {
+    results = results.slice(0, limit);
   }
 
   return results.map((game) => ({ ...game }));

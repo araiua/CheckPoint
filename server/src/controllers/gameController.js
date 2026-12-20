@@ -61,12 +61,24 @@ function validateGamePayload(payload, { isCreate = false } = {}) {
 
   return null;
 }
+
 export function listGames(req, res) {
-  const { search, status } = req.query;
+  const { search, status, limit } = req.query;
+  let parsedLimit;
+
+  if (limit !== undefined && limit !== "") {
+    parsedLimit = Number(limit);
+    if (!Number.isInteger(parsedLimit) || parsedLimit <= 0) {
+      return res
+        .status(400)
+        .json({ error: "Query parameter 'limit' must be a positive integer" });
+    }
+  }
 
   const results = getAllGames({
     search: typeof search === "string" ? search : undefined,
     status: typeof status === "string" ? status : undefined,
+    limit: parsedLimit,
   });
 
   return res.status(200).json(results);
